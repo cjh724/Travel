@@ -124,17 +124,20 @@
   .alb-head h3{margin:0}
   .alb-head span{color:var(--muted);font-size:.85rem}
   .alb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
-  .alb-grid figure{cursor:zoom-in}
+  .alb-grid figure,#p4 figure{cursor:zoom-in}
   .alb-grid img{aspect-ratio:1;object-fit:cover}
   .alb-empty{aspect-ratio:1;display:flex;align-items:center;justify-content:center;text-align:center;border:2px dashed var(--line);border-radius:4px;color:var(--muted);font-size:.8rem;padding:8px}
   .lb{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;user-select:none}
   .lb-x{position:absolute;top:12px;right:14px;background:none;border:0;color:#fff;font-size:1.6rem;cursor:pointer;z-index:1}
+  .lb-dl{margin-top:10px;padding:7px 18px;border:1px solid rgba(255,255,255,.6);border-radius:999px;color:#fff;font-size:.9rem;text-decoration:none;cursor:pointer}
+  .lb-dl:hover{background:rgba(255,255,255,.15)}
   .lb[hidden]{display:none}
-  .lb img{max-width:100%;max-height:85vh;border-radius:6px}
+  .lb img{max-width:100%;max-height:78vh;border-radius:6px}
   .lb p{color:#fff;margin:10px 0 0;text-align:center}
   .ev.plan .card{border-style:dashed;box-shadow:none}
   .ev.plan .ev-title::after{content:"예정";font-family:"Gowun Dodum",sans-serif;font-size:.72rem;font-weight:400;color:#fff;background:var(--ig);border-radius:999px;padding:1px 9px;margin-left:8px;vertical-align:middle}
   .ev-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:6px}
+  .paid{pointer-events:none;width:15px;height:15px;margin:0 0 0 6px;vertical-align:-2px;accent-color:var(--green)}
   .ev-date{color:var(--muted);font-size:.85rem}
   .ev-title{font-family:"Gowun Batang",serif;font-size:1.15rem;font-weight:700;margin:0}
   .ev-total{margin-left:auto;font-family:"Gowun Batang",serif;font-weight:700;white-space:nowrap}
@@ -238,9 +241,9 @@
   <section id="p2" class="panel">
     <h2>금전출납부</h2>
     <div class="stats">
-      <div class="stat"><small>함께한 모임</small><b>7번</b></div>
-      <div class="stat"><small>다녀온 곳</small><span class="places plist"><a href="#ev-mungyeong">문경<small>2021.11</small></a><a href="#ev-taean">태안<small>2022.04</small></a><a href="#ev-chungju">충주<small>2023.11</small></a><a href="#ev-chungju2">충주<small>2024.06</small></a><a href="#ev-chuncheon">춘천<small>2024.09</small></a><a href="#ev-gumi1">구미<small>2025.01</small></a><a href="#ev-gumi">구미<small>2025.10</small></a></span></div>
-      <div class="stat"><small>다음 모임</small><b class="places"><a href="#ev-next">11.28 충주</a></b></div>
+      <div class="stat"><small>함께한 모임</small><b>8번</b></div>
+      <div class="stat"><small>다녀온 곳</small><span class="places plist"><a href="#ev-mungyeong">문경<small>2021.11</small></a><a href="#ev-taean">태안<small>2022.04</small></a><a href="#ev-chungju">충주<small>2023.11</small></a><a href="#ev-chungju2">충주<small>2024.06</small></a><a href="#ev-chuncheon">춘천<small>2024.09</small></a><a href="#ev-gumi1">구미<small>2025.01</small></a><a href="#ev-gumi">구미<small>2025.10</small></a><a href="#ev-chungju3">충주<small>2026.11</small></a></span></div>
+      <div class="stat"><small>다음 모임</small><b>미정</b></div>
     </div>
     <div class="timeline" id="timeline"></div>
   </section>
@@ -251,10 +254,22 @@
     <ul class="hist">
       <li><span>2025.06.07(토)</span><span>회칙 개정 — 제10항 경조사비 신설 (현시점)</span></li>
       <li><span>2025.10.03(금)</span><span>선동회 회식 · 구미 칠곡 축협 한우프라자 (262,000원)</span></li>
+      <li><span>2026.11.28(토) – 29(일)</span><span>충주 커피나무펜션 모임 (1,010,060원)</span></li>
     </ul>
     <h3>2025.10.03 구미 한우프라자 영수증</h3>
     <div class="imgs" style="max-width:360px">
       <figure><img src="images/sundong3/receipt-2025-10-03.png" alt="구미 칠곡 축협 한우프라자 영수증 262,000원" loading="lazy"><figcaption>구미 칠곡 축협 한우프라자 · 262,000원</figcaption></figure>
+    </div>
+    <h3>2026.11.28 – 29 충주 모임 영수증 · 통장 잔액</h3>
+    <div class="imgs">
+      <figure><img src="images/sundong3/20261128_chungju/receipt/20261128_chungju_receipt_01.jpeg" alt="모임통장 세이프박스 잔액 (2026.11.28) · 849,297원" loading="lazy"><figcaption>모임통장 세이프박스 잔액 (2026.11.28) · 849,297원</figcaption></figure>
+      <figure><img src="images/sundong3/20261128_chungju/receipt/20261128_chungju_receipt_02.jpeg" alt="오뚜기분식 영수증 · 27,900원" loading="lazy"><figcaption>오뚜기분식 영수증 · 27,900원</figcaption></figure>
+      <figure><img src="images/sundong3/20261128_chungju/receipt/20261128_chungju_receipt_03.jpeg" alt="호떡 (계좌이체) · 5,000원" loading="lazy"><figcaption>호떡 (계좌이체) · 5,000원</figcaption></figure>
+      <figure><img src="images/sundong3/20261128_chungju/receipt/20261128_chungju_receipt_04.jpeg" alt="카드 내역 11.28 · 회사가는날, 이마트 충주점, 오뚜기분식" loading="lazy"><figcaption>카드 내역 11.28 · 회사가는날, 이마트 충주점, 오뚜기분식</figcaption></figure>
+      <figure><img src="images/sundong3/20261128_chungju/receipt/20261128_chungju_receipt_05.jpeg" alt="카드 내역 11.28 – 29 · 총 8건 716,560원" loading="lazy"><figcaption>카드 내역 11.28 – 29 · 총 8건 716,560원</figcaption></figure>
+      <figure><img src="images/sundong3/20261128_chungju/receipt/20261128_chungju_receipt_06.jpeg" alt="커피나무펜션 숙박비 (김정준에게 이체) · 260,000원" loading="lazy"><figcaption>커피나무펜션 숙박비 (김정준에게 이체) · 260,000원</figcaption></figure>
+      <figure><img src="images/sundong3/20261128_chungju/receipt/20261128_chungju_receipt_07_1.jpeg" alt="선산곱창 (계좌이체) · 28,500원" loading="lazy"><figcaption>선산곱창 (계좌이체) · 28,500원</figcaption></figure>
+      <figure><img src="images/sundong3/20261128_chungju/receipt/20261128_chungju_receipt_07_2.jpeg" alt="선산곱창 정산 (김응구에게 이체) · 28,500원" loading="lazy"><figcaption>선산곱창 정산 (김응구에게 이체) · 28,500원</figcaption></figure>
     </div>
   </section>
 
@@ -263,7 +278,7 @@
     <h2>갤러리</h2>
     <div id="album"></div>
   </section>
-  <div class="lb" id="lb" hidden><button class="lb-x" aria-label="닫기">✕</button><img alt=""><p></p></div>
+  <div class="lb" id="lb" hidden><button class="lb-x" aria-label="닫기">✕</button><img alt=""><p></p><a class="lb-dl" download>⬇ 다운로드</a></div>
 
   <!-- 명단 -->
   <section id="p0" class="panel">
@@ -289,7 +304,7 @@
 </div>
 
 <script>
-  // [날짜, 항목, 입금, 출금, 잔액]
+  // [날짜, 항목, 입금, 출금, 잔액, 정산여부(선택: true 완료 / false 예정)]
   const ALL6=['김진성','박준호','김정준','김응구','고상','조준현'];
   const events=[
     {k:'trip',id:'ev-mungyeong',when:'2021.11.27 – 28',title:'문경',who:ALL6,total:'440,800',items:[
@@ -327,7 +342,11 @@
     {k:'gift',id:'ev-gumi',when:'2025.10.03',title:'김응구 아들 도윤이 탄생 👶 · 구미 한우프라자',who:['김진성','김응구','박준호','조준현'],total:'362,000',items:[
       ['10.03','김응구 아들 도윤이 탄생 축하',0,100000,null],['','선동회 회식 (구미 칠곡 축협 한우프라자)',0,262000,null]],
       memo:'구미 한우프라자 영수증은 <b>히스토리</b> 탭에서 볼 수 있어요'},
-    {k:'plan',id:'ev-next',when:'2026.11.28',title:'충주 커피나무펜션',who:['김덕수','김응구','김정준','김진성','박상환','박준호','조준현'],items:[],memo:'다가오는 모임 — 7명 전원 참석 예정 · 사용 내역은 다녀온 뒤에 채워요'}
+    {k:'trip',id:'ev-chungju3',when:'2026.11.28 – 29',title:'충주 커피나무펜션',who:['김덕수','김응구','김정준','김진성','박상환','박준호','조준현'],total:'1,010,060',items:[
+      ['11.28','커피나무펜션 (김정준)',0,260000,null,true],['','오뚜기분식 (점심)',0,27900,null,false],['','호떡 (조준현)',0,5000,null,true],['','이마트 충주점',0,260860,null,false],
+      ['','선산곱창 (김응구)',0,28500,null,true],['','회사가는날',0,90000,null,false],['','메가엠지씨커피 충주연수점',0,3700,null,false],['','CU 충주호암중앙점',0,4100,null,false],
+      ['11.29','현대식당',0,143000,null,false],['','수안보파크호텔',0,156000,null,false],['','카페우후연',0,31000,null,false]],
+      memo:'7명 전원 참석 · ☑ 정산 완료 293,500원 · ☐ 2027년 1월 정산 예정 716,560원<br>영수증은 <b>히스토리</b> 탭에서 볼 수 있어요'}
   ];
   const f=n=>n.toLocaleString('ko-KR');
   const amt=(n,cls)=>`<span class="${n<0?'neg':''}">${f(n)}</span>`;
@@ -335,8 +354,8 @@
     if(e.k==='mark')return `<div class="marker"><span>— ${e.text}</span></div>`;
     const tot=e.total?`<span class="ev-total ${e.total.startsWith('-')?'neg':''}">${e.k==='dep'?'잔액 ':'총 '}${e.total}원</span>`:'';
     const who=e.who.length?`<div class="who">${e.who.map(w=>`<span class="chip">${w}</span>`).join('')}</div>`:'';
-    const rows=e.items.length?`<table class="items"><tbody>${e.items.map(([d,n,i,o,b])=>
-      `<tr class="${i?'in':''}"><td class="d">${d}</td><td>${n}</td><td class="n">${i?'+'+f(i):o?'−'+f(o):''}</td><td class="bal">${b==null?'':amt(b)}</td></tr>`).join('')}</tbody></table>`:'';
+    const rows=e.items.length?`<table class="items"><tbody>${e.items.map(([d,n,i,o,b,s])=>
+      `<tr class="${i?'in':''}"><td class="d">${d}</td><td>${n}</td><td class="n">${i?'+'+f(i):o?'−'+f(o):''}${s==null?'':`<input type="checkbox" class="paid" tabindex="-1" onclick="return false"${s?' checked':''} aria-label="${s?'정산 완료':'정산 예정'}" title="${s?'정산 완료':'정산 예정'}">`}</td><td class="bal">${b==null?'':amt(b)}</td></tr>`).join('')}</tbody></table>`:'';
     const memo=e.memo?`<div class="memo">${e.memo}</div>`:'';
     return `<article class="ev ${e.k}"${e.id?` id="${e.id}"`:''}><div class="card"><div class="ev-head"><span class="ev-date">${e.when}</span><h3 class="ev-title">${e.title}</h3>${tot}</div>${who}${rows}${memo}</div></article>`;
   }).join('');
@@ -371,7 +390,7 @@
 
   // 갤러리: images/sundong3 에 사진을 넣고 photos 배열에 파일명·설명 추가
   const album=[
-    {title:'충주 커피나무펜션',when:'2026.11.28',photos:Array.from({length:1},(_,i)=>{const n=String(i+1).padStart(2,'0');return {src:`20261128_chungju/20261128_chungju_${n}.jpeg`,cap:`충주 ${i+1}`}})},
+    {title:'충주 커피나무펜션',when:'2026.11.28 – 29',photos:Array.from({length:34},(_,i)=>{const n=String(i+2).padStart(2,'0');return {src:`20261128_chungju/20261128_chungju_${n}.jpeg`,cap:`충주 ${i+1}`}})},
     {title:'구미 한우프라자',when:'2025.10.03',photos:[1,2,3,4].map(n=>({src:`20251003_gumi/20251003_gumi_0${n}.jpeg`,cap:`구미 한우프라자 ${n}`}))},
     {title:'구미 봉곡회수산 · 서연이 입학 축하',when:'2025.01.27',photos:Array.from({length:19},(_,i)=>{const n=String(i+1).padStart(2,'0');return {src:`20250127_gumi/20250127_gumi_${n}.jpeg`,cap:`구미 ${i+1}`}})},
     {title:'춘천 올데이펜션',when:'2024.09.29 – 30',photos:Array.from({length:31},(_,i)=>{const n=String(i+1).padStart(2,'0');return {src:`20240929_chuncheon/20240929_chuncheon_${n}.jpeg`,cap:`춘천 ${i+1}`}})},
@@ -388,14 +407,17 @@
   let lbSet=[],lbIdx=0;
   function lbShow(i){
     lbIdx=(i+lbSet.length)%lbSet.length;const f=lbSet[lbIdx];
-    lb.querySelector('img').src=f.dataset.src;
-    lb.querySelector('p').textContent=`${f.dataset.cap}  (${lbIdx+1} / ${lbSet.length})`;
+    lb.querySelector('img').src=f.querySelector('img').src;
+    const dl=lb.querySelector('.lb-dl');dl.href=f.querySelector('img').src;dl.download=dl.href.split('/').pop();
+    lb.querySelector('p').textContent=`${f.querySelector('figcaption').textContent}  (${lbIdx+1} / ${lbSet.length})`;
   }
-  document.getElementById('album').addEventListener('click',e=>{
+  // 갤러리 사진, 히스토리 영수증: 각 탭 안에서만 이어서 이동
+  ['album','p4'].forEach(id=>{const box=document.getElementById(id);box.addEventListener('click',e=>{
     const f=e.target.closest('figure');if(!f)return;
-    lbSet=[...document.querySelectorAll('#album figure')];lb.hidden=false;lbShow(lbSet.indexOf(f));
-  });
+    lbSet=[...box.querySelectorAll('figure')];lb.hidden=false;lbShow(lbSet.indexOf(f));
+  })});
   lb.querySelector('.lb-x').addEventListener('click',e=>{e.stopPropagation();lb.hidden=true});
+  lb.querySelector('.lb-dl').addEventListener('click',e=>e.stopPropagation());
   lb.addEventListener('click',e=>lbShow(lbIdx+(e.clientX>innerWidth/2?1:-1)));
   lb.addEventListener('mousemove',e=>lb.style.cursor=e.clientX>innerWidth/2?'e-resize':'w-resize');
   document.addEventListener('keydown',e=>{
