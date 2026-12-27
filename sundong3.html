@@ -149,6 +149,7 @@
   .items td.n{text-align:right;white-space:nowrap;padding-left:10px;font-variant-numeric:tabular-nums}
   .items td.bal{text-align:right;white-space:nowrap;padding-left:10px;color:var(--muted);font-size:.8rem;width:84px;font-variant-numeric:tabular-nums}
   .items tr.in td.n{color:var(--green)}
+  .donor{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:0 9px;font-size:.8rem;font-weight:700;white-space:nowrap}
   .neg{color:var(--neg)!important}
   .memo{margin-top:10px;background:var(--bg);border-radius:10px;padding:8px 12px;font-size:.85rem;color:var(--muted)}
   .memo b{color:var(--ink)}
@@ -306,7 +307,7 @@
 </div>
 
 <script>
-  // [날짜, 항목, 입금, 출금, 잔액, 정산여부(선택: true 완료 / false 예정)]
+  // [날짜, 항목, 입금, 출금, 잔액, 정산여부(선택: true 완료 / false 예정)] · 출금을 문자열로 적으면 − 없이 표시 (찬조, 총액 제외)
   const ALL6=['김진성','박준호','김정준','김응구','고상','조준현'];
   const events=[
     {k:'trip',id:'ev-mungyeong',when:'2021.11.27 – 28',title:'문경',who:ALL6,total:'440,800',items:[
@@ -347,8 +348,9 @@
     {k:'trip',id:'ev-chungju3',when:'2026.11.28 – 29',title:'충주 커피나무펜션',who:['김덕수','김응구','김정준','김진성','박상환','박준호','조준현'],total:'1,010,060',items:[
       ['11.28','커피나무펜션 (김정준)',0,260000,null,true],['','오뚜기분식 (점심)',0,27900,null,false],['','호떡 (조준현)',0,5000,null,true],['','이마트 충주점',0,260860,null,false],
       ['','선산곱창 (김응구)',0,28500,null,true],['','회사가는날',0,90000,null,false],['','메가엠지씨커피 충주연수점',0,3700,null,false],['','CU 충주호암중앙점',0,4100,null,false],
+      ['','푼다도르 엑스클루시보 <span class="donor">김정준 찬조</span>',0,'약 67,700',null],['','시바스 리갈 <span class="donor">김정준 찬조</span>',0,'약 65,900',null],
       ['11.29','현대식당',0,143000,null,false],['','수안보파크호텔',0,156000,null,false],['','카페우후연',0,31000,null,false]],
-      memo:'7명 전원 참석 · ☑ 정산 완료 293,500원 · ☐ 2027년 1월 정산 예정 716,560원<br>영수증은 <b>히스토리</b> 탭에서 볼 수 있어요'}
+      memo:'7명 전원 참석 · ☑ 정산 완료 293,500원 · ☐ 2027년 1월 정산 예정 716,560원<br><b>찬조</b> 술 2병 — 김정준 (금액은 대략적인 가격, 총액 미포함)<br>영수증은 <b>히스토리</b> 탭에서 볼 수 있어요'}
   ];
   const f=n=>n.toLocaleString('ko-KR');
   const amt=(n,cls)=>`<span class="${n<0?'neg':''}">${f(n)}</span>`;
@@ -357,7 +359,7 @@
     const tot=e.total?`<span class="ev-total ${e.total.startsWith('-')?'neg':''}">${e.k==='dep'?'잔액 ':'총 '}${e.total}원</span>`:'';
     const who=e.who.length?`<div class="who">${e.who.map(w=>`<span class="chip">${w}</span>`).join('')}</div>`:'';
     const rows=e.items.length?`<table class="items"><tbody>${e.items.map(([d,n,i,o,b,s])=>
-      `<tr class="${i?'in':''}"><td class="d">${d}</td><td>${n}</td><td class="n">${i?'+'+f(i):o?'−'+f(o):''}${s==null?'':`<input type="checkbox" class="paid" tabindex="-1" onclick="return false"${s?' checked':''} aria-label="${s?'정산 완료':'정산 예정'}" title="${s?'정산 완료':'정산 예정'}">`}</td><td class="bal">${b==null?'':amt(b)}</td></tr>`).join('')}</tbody></table>`:'';
+      `<tr class="${i?'in':''}"><td class="d">${d}</td><td>${n}</td><td class="n">${i?'+'+f(i):o?(typeof o==='string'?o:'−'+f(o)):''}${s==null?'':`<input type="checkbox" class="paid" tabindex="-1" onclick="return false"${s?' checked':''} aria-label="${s?'정산 완료':'정산 예정'}" title="${s?'정산 완료':'정산 예정'}">`}</td><td class="bal">${b==null?'':amt(b)}</td></tr>`).join('')}</tbody></table>`:'';
     const memo=e.memo?`<div class="memo">${e.memo}</div>`:'';
     return `<article class="ev ${e.k}"${e.id?` id="${e.id}"`:''}><div class="card"><div class="ev-head"><span class="ev-date">${e.when}</span><h3 class="ev-title">${e.title}</h3>${tot}</div>${who}${rows}${memo}</div></article>`;
   }).join('');
