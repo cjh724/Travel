@@ -51,7 +51,8 @@
   .sub{color:var(--muted);margin:6px 0 0}
   .members{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:16px}
   .chip{display:inline-block;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:1px 10px;font-size:.82rem}
-  .insta{display:inline-flex;align-items:center;gap:6px;margin-top:14px;color:var(--accent);text-decoration:none;font-size:.9rem;border-bottom:1px dashed var(--accent)}
+  .title{position:relative;max-width:436px;margin:0 auto} /* 탭 메뉴 폭과 같게: 링크가 「명단」 위에 옴 */
+  .insta{position:absolute;right:0;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:4px;color:var(--accent);text-decoration:none;font-size:.75rem;border-bottom:1px dashed var(--accent)}
   .insta:hover{opacity:.8}
   .org{display:flex;flex-direction:column;align-items:center}
   .node{background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:10px 18px;text-align:center;font-family:"Gowun Batang",serif;font-size:1.1rem;min-width:110px}
@@ -68,7 +69,9 @@
   .chip.lead{border-color:var(--accent);color:var(--accent)}
 
   /* tabs */
-  .tabs{display:flex;justify-content:center;gap:4px;margin:0 auto 24px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px;width:max-content;max-width:100%}
+  /* 스크롤하면 탭이 맨 위에 고정됨 */
+  .tabbar{position:sticky;top:0;z-index:5;margin:-8px -16px 16px;padding:8px 16px;background:var(--bg)}
+  .tabs{display:flex;justify-content:center;gap:4px;margin:0 auto;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px;width:max-content;max-width:100%}
   .tab{font:inherit;border:0;background:none;color:var(--muted);padding:7px 18px;border-radius:999px;cursor:pointer;white-space:nowrap}
   .tab[aria-selected=true]{background:var(--ig);color:#fff}
   .panel{display:none}.panel.active{display:block}
@@ -108,7 +111,7 @@
   .plist{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px}
   .plist a{font-family:"Gowun Batang",serif;font-weight:700;font-size:1.05rem}
   .plist small{font-family:"Gowun Dodum",sans-serif;font-weight:400;color:var(--muted);font-size:.75rem;margin-left:4px}
-  .ev{scroll-margin-top:60px}
+  .ev{scroll-margin-top:72px}
   .ev.hit .card{outline:2px solid var(--accent);outline-offset:2px}
   .stat b{font-family:"Gowun Batang",serif;font-size:1.25rem}
 
@@ -182,6 +185,9 @@
   .hist li{display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
   .hist li span:first-child{color:var(--accent);font-family:"Gowun Batang",serif;white-space:nowrap}
 
+  /* 좁은 화면: 다크 모드 버튼이 고정된 탭을 가리지 않게 함께 스크롤 */
+  @media (max-width:680px){.theme{position:absolute}}
+
   @media (max-width:560px){
     .wrap{padding:28px 16px 48px}
     h1{font-size:1.8rem}
@@ -206,20 +212,24 @@
 <div class="wrap">
   <header>
     <span class="since">SINCE 2023.03.01</span>
-    <h1>선동회</h1>
+    <div class="title">
+      <h1>선동회</h1>
+      <a class="insta" href="https://www.instagram.com/sundong_3" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+        @sundong_3
+      </a>
+    </div>
     <p class="sub">구미 선주고등학교 3회 졸업생 계모임</p>
-    <a class="insta" href="https://www.instagram.com/sundong_3" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
-      @sundong_3
-    </a>
   </header>
 
+  <div class="tabbar">
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" data-t="p1" aria-selected="true">모임 회칙</button>
     <button class="tab" role="tab" data-t="p2" aria-selected="false">금전출납부</button>
     <button class="tab" role="tab" data-t="p4" aria-selected="false">히스토리</button>
     <button class="tab" role="tab" data-t="p5" aria-selected="false">갤러리</button>
     <button class="tab" role="tab" data-t="p0" aria-selected="false">명단</button>
+  </div>
   </div>
 
   <!-- 회칙 -->
@@ -466,7 +476,13 @@
     tabs.forEach(t=>t.setAttribute('aria-selected',t.dataset.t===id));
     panels.forEach(p=>p.classList.toggle('active',p.id===id));
   }
-  tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.t)));
+  const bar=document.querySelector('.tabbar'),head=document.querySelector('header');
+  tabs.forEach(t=>t.addEventListener('click',()=>{
+    show(t.dataset.t);
+    // 탭이 고정된 상태에서 누르면 새 내용의 처음부터 보이게
+    const top=head.getBoundingClientRect().bottom+scrollY+parseFloat(getComputedStyle(head).marginBottom)-8;
+    if(scrollY>top)scrollTo(0,top);
+  }));
   // 새로고침·재방문 시 항상 모임 회칙 탭
   window.addEventListener('pageshow',()=>show('p1'));
 </script>
