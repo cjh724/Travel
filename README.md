@@ -8,6 +8,7 @@
 - 동해 여행 일정: https://cjh724.github.io/Travel/eastSea.html
 - 나에 대해서: https://cjh724.github.io/Travel/aboutMe.html
 - 선동회 (구미 선주고 3회 계모임): https://cjh724.github.io/Travel/sundong3.html
+- 연말정산 미리보기: https://cjh724.github.io/Travel/yearEndTaxSettlement.html
 
 ## 페이지
 
@@ -17,6 +18,7 @@
 | `eastSea.html` | 동해 여행 일정 — 2026.12.31 ~ 2027.01.01 (출발지 지도, 일정, 비용, 승차권·예약 갤러리) | https://cjh724.github.io/Travel/eastSea.html |
 | `aboutMe.html` | 나에 대해서 — 사주, MBTI, 궁합, 타로, 관상 (여행 계획과는 별개의 페이지) | https://cjh724.github.io/Travel/aboutMe.html |
 | `sundong3.html` | 선동회 — 구미 선주고등학교 3회 졸업생 계모임 (모임 회칙, 금전출납부, 히스토리, 갤러리, 명단) | https://cjh724.github.io/Travel/sundong3.html |
+| `yearEndTaxSettlement.html` | 연말정산 미리보기 — 홈택스 간소화·기부금 영수증 PDF로 결정세액과 환급액 모의 계산 (공식 서류 아님, 여행 계획과는 별개의 페이지) | https://cjh724.github.io/Travel/yearEndTaxSettlement.html |
 
 ## 참고
 
