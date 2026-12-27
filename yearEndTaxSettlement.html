@@ -9,6 +9,10 @@
   (() => { let t = null; try { t = localStorage.getItem('yts-theme'); } catch (e) {}
     if (t !== 'dark') t = 'light';
     document.documentElement.dataset.theme = t; })();
+  // 글자 크기: 저장값(%) → 없으면 100
+  (() => { let z = 0; try { z = +localStorage.getItem('yts-font'); } catch (e) {}
+    if (!(z >= 80 && z <= 150)) z = 100;
+    document.documentElement.style.setProperty('--fs', z / 100); })();
 </script>
 <style>
   :root{
@@ -24,12 +28,19 @@
   }
   *{box-sizing:border-box}
   [hidden]{display:none!important}
-  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;transition:background .2s,color .2s}
+  html{font-size:calc(16px*var(--fs,1))}
+  body{margin:0;background:var(--bg);color:var(--ink);font:calc(15px*var(--fs,1))/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;transition:background .2s,color .2s}
   /* 상단 바 */
   .topbar{position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:1px solid var(--line)}
   .topbar-in{max-width:760px;margin:0 auto;height:60px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .brand{font-size:1.5rem;font-weight:700;letter-spacing:-.02em;background:var(--ig);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .theme{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.95rem}
+  .brand{font-size:24px;white-space:nowrap;font-weight:700;letter-spacing:-.02em;background:var(--ig);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .theme{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:15px}
+  .tools{display:flex;align-items:center;gap:14px}
+  .fsize{display:flex;align-items:center;border:1px solid var(--line);border-radius:999px;color:var(--ink)}
+  .fsize button{width:34px;height:32px;padding:0;border:0;background:none;color:inherit;font-family:inherit;font-size:20px;font-weight:600;line-height:1;cursor:pointer}
+  .fsize button:disabled{opacity:.3;cursor:default}
+  .fsize button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:999px}
+  .fsize span{min-width:38px;text-align:center;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
   .toggle{position:relative;width:48px;height:28px;border:0;border-radius:999px;padding:0;cursor:pointer;background:var(--line);transition:background .2s}
   .toggle .knob{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
   .toggle[aria-checked="true"]{background:var(--accent)}
@@ -93,6 +104,17 @@
   .gbtn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
   .guide{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);overflow:auto}
   .todo.carry{color:var(--accent)}
+  .calc h4.kind{margin:22px 0 10px;padding:8px 12px;border-left:4px solid var(--accent);border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--accent) 10%,var(--paper))}
+  .calc h5{margin:14px 0 6px;font-size:.9rem}
+  .hrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0}
+  .hrow h5{margin:0}
+  .pt{width:100%;border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}
+  .pt th,.pt td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;font-size:.9rem}
+  .pt th:first-child,.pt td:first-child{text-align:left}
+  .pt .me{background:color-mix(in srgb,var(--accent) 14%,var(--paper));font-weight:700}
+  .pout{padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--accent) 12%,var(--paper))}
+  .pout b{font-size:1.25rem}
+  .pout small{display:block;color:var(--muted)}
   .where{display:flex;margin:0 0 16px}
   .gpath{padding:10px 12px;border:1px solid var(--line);border-radius:10px;line-height:1.9}
   .gpath b,.gpath a{white-space:nowrap}
@@ -172,20 +194,92 @@
   .note p{margin:3px 0;padding-left:1.2em;text-indent:-1.2em}
   .ytabs{display:flex;overflow-x:auto;gap:0;border-bottom:1px solid var(--line);margin:8px 0 16px;position:sticky;top:56px;background:var(--bg);z-index:5}
   .ytab{flex:1 0 130px;background:none;border:0;border-bottom:2px solid transparent;padding:12px 8px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
-  .ytab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--text)}
+  .ytab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
   .ytab small{display:block;font-weight:400;font-size:.75rem}
   .ychg{font-size:.85rem;margin:0 0 12px}
   .ychg li{margin:2px 0}
+  /* 휴대폰·좁은 창: 글자·간격을 줄이고 입력칸은 한 줄에 2~3개, 결과표는 옆으로 밀지 않게 */
+  @media(max-width:768px){
+    .tools{gap:8px}
+    .theme{gap:5px}
+    .fsize button{width:30px;height:28px}
+    .fsize span{min-width:34px;font-size:11px}
+    html{font-size:calc(14px*var(--fs,1))}
+    body{font-size:calc(13px*var(--fs,1));line-height:1.5}
+    .brand{font-size:21px}
+    .topbar-in{height:46px;padding:0 12px}
+    .toggle{width:42px;height:24px}
+    .toggle .knob{width:18px;height:18px}
+    .toggle[aria-checked="true"] .knob{transform:translateX(18px)}
+    main{padding:12px 12px 40px}
+    .hero{gap:12px;padding:4px 0 8px}
+    .ring{width:52px;height:52px;padding:2px}
+    .ring span{font-size:1.4rem;border-width:2px}
+    h2{margin:20px 0 6px}
+    h3{margin:14px 0 6px}
+    p{margin:4px 0}
+    .ytabs{top:46px;margin:4px 0 10px}
+    .ytab{padding:7px 6px}
+    .ymode{margin-bottom:8px;padding:8px 12px}
+    .panel,.calc,#receipt .panel{padding:8px 12px}
+    th,td{padding:6px 6px 6px 0}
+    .calc .field{gap:6px;padding:8px 0}
+    .calc .grid{grid-template-columns:repeat(auto-fill,minmax(max(8.6rem,30%),1fr));gap:8px 10px;margin:6px 0}
+    .calc .must{grid-template-columns:repeat(auto-fit,minmax(8.6rem,1fr))}
+    .calc .num{justify-content:space-between;gap:3px}
+    .calc .num:has(#penRate),.calc .num:has(#mortLim){grid-column:1/-1}
+    .calc input:not([type=checkbox]),.calc select{padding:7px 8px}
+    .calc input[type=file]{padding:4px}
+    .calc input[type=file]::file-selector-button{padding:5px 12px}
+    .calc .req{padding:8px}
+    .calc h4.kind{margin:14px 0 8px;padding:5px 10px}
+    .calc h5{margin:10px 0 4px}
+    .calc label.chk{gap:8px;padding-top:4px}
+    .calc label.chk input,.don input{width:16px;height:16px;margin-top:2px}
+    .newbox{margin:10px 0;padding:2px 10px 8px}
+    .hrow,.where{margin:8px 0}
+    .gbtn{padding:7px 11px;border-radius:8px}
+    .don{padding:5px 0}
+    #receipt{margin-top:14px}
+    #receipt .panel{margin-bottom:10px}
+    #receipt .panel:first-child{padding:10px 12px}
+    .viz{margin:8px 0 4px}
+    .vrow{margin-top:8px}
+    .bar{height:12px;margin-top:2px}
+    .bar.meter{height:8px}
+    .vrow small{margin-top:1px}
+    #receipt table{min-width:0}
+    #receipt table th,#receipt table td{padding:5px 4px}
+    /* 산출식은 항목 아래 줄로 */
+    #receipt table:has(.f),#receipt table:has(.f) tbody{display:block}
+    #receipt table:has(.f) tr{display:grid;grid-template-columns:2.8em minmax(0,1fr) auto;border-bottom:1px solid var(--line)}
+    #receipt table:has(.f) tr:last-child{border-bottom:0}
+    #receipt table:has(.f) tr>*{width:auto;border:0}
+    #receipt table:has(.f) tr>:nth-child(4){grid-column:2/4;padding-top:0}
+    #receipt table:has(.f) tr>:nth-child(4):empty,#receipt table:has(.f) th:nth-child(4){display:none}
+    .tag{display:inline;margin-right:5px}
+    .ghead{padding:8px 14px}
+    .gbody{padding:10px 14px 14px}
+    .pt th,.pt td{padding:5px 4px}
+    .pout{padding:9px 12px}
+  }
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-in">
     <span class="brand">연말정산</span>
+    <div class="tools">
+    <div class="fsize" role="group" aria-label="글자 크기">
+      <button type="button" id="fsDown" aria-label="글자 작게" title="글자 작게">−</button>
+      <span id="fsNow" role="status"></span>
+      <button type="button" id="fsUp" aria-label="글자 크게" title="글자 크게">+</button>
+    </div>
     <div class="theme">
       <span aria-hidden="true">☀︎</span>
       <button type="button" class="toggle" id="themeToggle" role="switch" aria-checked="false" aria-label="다크 모드"><span class="knob"></span></button>
       <span aria-hidden="true">☾</span>
+    </div>
     </div>
   </div>
 </header>
@@ -238,7 +332,17 @@
     </div>
     <div class="grid">
       <label class="num"><span>기납부 지방소득세 <small>소득세 입력 시 10% 자동 · 직접 수정 가능</small></span><input id="paidLocal" inputmode="numeric" placeholder="자동"></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="homeless" checked><span>무주택 세대주(주택청약은 배우자도 가능) <small>주택청약(7,000만 이하) · 월세(8,000만 이하) · 전세대출 요건. 세대주가 주택 공제를 받지 않으면 세대원도 월세·전세대출 공제 가능</small></span></label>
+    <h4 class="kind">소득공제 <small class="muted">세금을 매기는 소득을 줄임</small></h4>
+    <div class="grid">
       <label class="num"><span>부양가족 수 <small>본인 제외 · 자녀 포함 · 소득 100만(급여만 있으면 총급여 500만) 이하</small></span><input id="deps" inputmode="numeric" value="0"></label>
+    </div>
+    <h5>실제 공제된 4대보험 <small class="muted">급여명세서 연간 누계 · 비우면 간소화 PDF 값 사용</small></h5>
+    <div class="grid">
+      <label class="num"><span>국민연금</span><input id="actNps" inputmode="numeric" placeholder="간소화 값"></label>
+      <label class="num"><span>건강보험(장기요양 포함)</span><input id="actHealth" inputmode="numeric" placeholder="간소화 값"></label>
+      <label class="num"><span>고용보험</span><input id="actEmploy" inputmode="numeric" placeholder="간소화 값"></label>
     </div>
     <div class="newbox" id="extraBox">
       <h4><span class="newtag" id="extraYear"></span>이 연도에 적용되는 추가 공제</h4>
@@ -247,28 +351,23 @@
         <label class="num" data-rule="cardKid"><span>기본공제 자녀 수 <small>카드 한도 확대 (최대 2명)</small></span><input id="kids" inputmode="numeric" value="0"></label>
       </div>
     </div>
-    <h4>실제 공제된 4대보험 <small class="muted">급여명세서 연간 누계 · 비우면 간소화 PDF 값 사용</small></h4>
-    <div class="grid">
-      <label class="num"><span>국민연금</span><input id="actNps" inputmode="numeric" placeholder="간소화 값"></label>
-      <label class="num"><span>건강보험(장기요양 포함)</span><input id="actHealth" inputmode="numeric" placeholder="간소화 값"></label>
-      <label class="num"><span>고용보험</span><input id="actEmploy" inputmode="numeric" placeholder="간소화 값"></label>
-    </div>
-    <h4>자녀 · 월세 · 결혼</h4>
+    <h4 class="kind">세액공제 <small class="muted">계산된 세금에서 바로 뺌</small></h4>
+    <h5>자녀 · 월세 · 결혼</h5>
     <div class="grid">
       <label class="num"><span><b id="kidAgeLbl"></b> 자녀 수 <small id="kidNote">자녀세액공제</small></span><input id="kids8" inputmode="numeric" value="0"></label>
       <label class="num"><span>출산·입양 <small><span data-y="0"></span>년에 출생·입양한 자녀</small></span><select id="birth"><option value="0">없음</option><option value="1">첫째 (30만)</option><option value="2">둘째 (50만)</option><option value="3">셋째 이상 (70만)</option><option value="4">쌍둥이: 첫째+둘째 (80만)</option><option value="5">쌍둥이: 둘째+셋째 (120만)</option><option value="6">쌍둥이: 모두 셋째 이상 (140만)</option></select></label>
       <label class="num"><span>연간 월세 지급액 <small>무주택 세대주 · 8,000만 이하</small></span><input id="rent" inputmode="numeric" placeholder="0"></label>
     </div>
     <label class="chk" data-rule="marry"><input type="checkbox" id="marry"><span>결혼세액공제 <small>이 귀속연도에 혼인신고한 경우만 · 생애 1회 50만</small></span></label>
-    <h4><span data-y="-1"></span>년까지 공제받지 못한 기부금 (이월) <small class="muted"><span data-y="-1"></span>년 귀속 기부금명세서의 「이월금액」 · 기부한 뒤 10년까지</small></h4>
+    <h5><span data-y="-1"></span>년까지 공제받지 못한 기부금 (이월) <small class="muted"><span data-y="-1"></span>년 귀속 기부금명세서의 「이월금액」 · 기부한 뒤 10년까지</small></h5>
     <div class="grid">
       <label class="num"><span>종교단체 <small>코드 41</small></span><input id="carryRel" inputmode="numeric" placeholder="0"></label>
       <label class="num"><span>종교단체 외 일반기부금 <small>코드 40</small></span><input id="carryGen" inputmode="numeric" placeholder="0"></label>
       <label class="num"><span>특례기부금 <small>코드 10</small></span><input id="carrySpec" inputmode="numeric" placeholder="0"></label>
       <label class="num"><span>위 금액 중 2021~2022년 기부분 <small>이때 기부한 금액은 20% 공제 (다른 해 15%)</small></span><input id="carry2122" inputmode="numeric" placeholder="0"></label>
     </div>
-    <label class="chk"><input type="checkbox" id="homeless" checked><span>무주택 세대주(주택청약은 배우자도 가능) <small>주택청약(7,000만 이하) · 월세(8,000만 이하) · 전세대출 요건. 세대주가 주택 공제를 받지 않으면 세대원도 월세·전세대출 공제 가능</small></span></label>
-    <h4>중소기업 취업자 소득세 감면 <small class="muted">원천징수영수증 「감면기간」 확인 · 연 200만 한도</small></h4>
+    <h4 class="kind">세액감면 <small class="muted">대상이면 세금을 일정 비율 깎음</small></h4>
+    <h5>중소기업 취업자 소득세 감면 <small class="muted">원천징수영수증 「감면기간」 확인 · 연 200만 한도</small></h5>
     <label class="chk"><input type="checkbox" id="smeOn"><span>감면 대상자 <small>청년 5년 90% / 60세 이상·장애인·경력단절 3년 70%</small></span></label>
     <div class="grid">
       <label class="num"><span>감면율</span><select id="smeRate"><option value="0.9">90% (청년)</option><option value="0.7">70%</option></select></label>
@@ -277,15 +376,23 @@
   </div>
 
   <details class="panel calc" id="moreBox">
-    <summary>해당되는 사람만: 추가공제 · 교육비 · 주택 대출 · 가족 의료비 <span class="muted" id="moreCnt"></span></summary>
-    <h4>추가공제 <small class="muted">기본공제 대상인 가족만</small></h4>
+    <summary>해당되는 사람만: 추가공제 · 주택 대출 · 교육비 <span class="muted" id="moreCnt"></span></summary>
+    <h4 class="kind">소득공제 <small class="muted">세금을 매기는 소득을 줄임</small></h4>
+    <h5>추가공제 <small class="muted">기본공제 대상인 가족만</small></h5>
     <div class="grid">
         <label class="num"><span>경로우대 인원 <small>70세 이상 · 1명당 100만</small></span><input id="senior" inputmode="numeric" placeholder="0명"></label>
         <label class="num"><span>장애인 인원 <small>본인 포함 · 1명당 200만</small></span><input id="disabled" inputmode="numeric" placeholder="0명"></label>
     </div>
     <label class="chk"><input type="checkbox" id="single"><span>한부모 <small>배우자 없이 자녀를 부양 · 100만</small></span></label>
     <label class="chk"><input type="checkbox" id="woman"><span>부녀자 <small>기혼 여성 또는 부양가족 있는 여성 세대주 · 근로소득금액 3,000만 이하 · 50만</small></span></label>
-    <h4>교육비 <small class="muted">15% 세액공제 · 받은 장학금과 회사 지원금은 빼기</small></h4>
+    <h5>주택 대출</h5>
+    <div class="grid">
+        <label class="num"><span>전세대출 원리금 상환액 <small>무주택 세대주 · 40% · 청약과 합쳐 400만</small></span><input id="rentLoan" inputmode="numeric" placeholder="0"></label>
+        <label class="num"><span>주택담보대출 이자 <small>본인 집 · 취득 때 기준시가 등 요건 확인</small></span><input id="mortInt" inputmode="numeric" placeholder="0"></label>
+        <label class="num"><span>담보대출 상환방식 <small>2012년 이후 대출 기준 한도</small></span><select id="mortLim"><option value="20000000">15년 이상 · 고정금리 + 비거치 (2,000만)</option><option value="18000000">15년 이상 · 고정금리 또는 비거치 (1,800만)</option><option value="8000000" selected>15년 이상 · 그 밖 (800만)</option><option value="6000000">10~15년 · 고정금리 또는 비거치 (600만)</option></select></label>
+    </div>
+    <h4 class="kind">세액공제 <small class="muted">계산된 세금에서 바로 뺌</small></h4>
+    <h5>교육비 <small class="muted">15% 세액공제 · 받은 장학금과 회사 지원금은 빼기</small></h5>
     <div class="grid">
         <label class="num"><span>본인 교육비 <small>대학원·직업훈련 포함, 전액</small></span><input id="eduSelf" inputmode="numeric" placeholder="0"></label>
         <label class="num"><span>장애인 특수교육비 <small>전액</small></span><input id="eduDis" inputmode="numeric" placeholder="0"></label>
@@ -294,35 +401,35 @@
         <label class="num"><span>대학생 교육비 <small>1명당 900만까지만 더해서 · 대학원 제외</small></span><input id="eduUniv" inputmode="numeric" placeholder="0"></label>
         <label class="num"><span>대학생 인원 <small>비우면 1명</small></span><input id="eduUnivN" inputmode="numeric" placeholder="1명"></label>
     </div>
-    <h4>주택 대출</h4>
-    <div class="grid">
-        <label class="num"><span>전세대출 원리금 상환액 <small>무주택 세대주 · 40% · 청약과 합쳐 400만</small></span><input id="rentLoan" inputmode="numeric" placeholder="0"></label>
-        <label class="num"><span>주택담보대출 이자 <small>본인 집 · 취득 때 기준시가 등 요건 확인</small></span><input id="mortInt" inputmode="numeric" placeholder="0"></label>
-        <label class="num"><span>담보대출 상환방식 <small>2012년 이후 대출 기준 한도</small></span><select id="mortLim"><option value="20000000">15년 이상 · 고정금리 + 비거치 (2,000만)</option><option value="18000000">15년 이상 · 고정금리 또는 비거치 (1,800만)</option><option value="8000000" selected>15년 이상 · 그 밖 (800만)</option><option value="6000000">10~15년 · 고정금리 또는 비거치 (600만)</option></select></label>
-    </div>
-    <h4>고향사랑기부</h4>
-    <div class="grid">
-        <label class="num"><span>특별재난지역 기부액 <small>고향사랑기부 합계 중에서 · 선포 후 3개월 안에 기부한 금액</small></span><input id="homeDis" inputmode="numeric" placeholder="0"></label>
-    </div>
-    <h4>의료비 나누기 <small class="muted">아래 「의료비」 합계 중에서 해당 금액만 · 비우면 모두 한도 없는 의료비로 계산</small></h4>
+  </details>
+  <details class="panel calc" id="parsedBox">
+    <summary><span id="parsedTitle">PDF에서 읽은 값</span> <span class="muted" id="foundList"></span></summary>
+    <p class="muted">숫자를 고치면 바로 다시 계산됩니다. 4대보험은 간소화의 <b>고지액</b>이라, 급여에서 실제로 뗀 금액과 몇백 원 다를 수 있습니다.</p>
+    <h4 class="kind">소득공제 <small class="muted">세금을 매기는 소득을 줄임</small></h4>
+    <div class="grid" id="parsedInc"></div>
+    <h5>신용카드 등 사용액</h5>
+    <div class="grid" id="parsedCard"></div>
+    <h4 class="kind">세액공제 <small class="muted">계산된 세금에서 바로 뺌</small></h4>
+    <div class="hrow"><h5>IRP · 연금저축 · 보험 · 의료비</h5>
+      <button type="button" class="gbtn" data-guide="pension" aria-haspopup="dialog">💰 IRP · 연금저축 세액공제</button></div>
+    <div class="grid" id="parsedTax"></div>
+    <h5>의료비 나누기 <small class="muted">위 「의료비」 합계 중에서 해당 금액만 · 비우면 모두 한도 없는 의료비로 계산</small></h5>
     <div class="grid">
         <label class="num"><span>한도 있는 가족 의료비 <small>본인·65세 이상·6세 이하·장애인·산정특례자가 아닌 가족 · 700만 한도</small></span><input id="medOther" inputmode="numeric" placeholder="0"></label>
         <label class="num"><span>미숙아·선천성이상아 의료비 <small>20%</small></span><input id="medPre" inputmode="numeric" placeholder="0"></label>
         <label class="num"><span>난임시술비 <small>30%</small></span><input id="medIvf" inputmode="numeric" placeholder="0"></label>
     </div>
+    <h5>기부금</h5>
+    <div id="donList" class="muted">아직 읽은 기부금이 없습니다.</div>
+    <div class="grid">
+        <label class="num"><span>특별재난지역 기부액 <small>고향사랑기부 합계 중에서 · 선포 후 3개월 안에 기부한 금액</small></span><input id="homeDis" inputmode="numeric" placeholder="0"></label>
+    </div>
   </details>
+
   <div class="panel note" id="notCovered">
     <p>※ <b>이 계산에 들어가지 않는 공제:</b> 소기업·소상공인 공제부금(노란우산), 벤처투자, 우리사주 출연금, ISA 만기 연금 전환, 청년형 장기펀드, 외국납부세액 등. 해당되면 홈택스 <b>예상세액 계산하기</b>로 확인하세요.</p>
     <p>※ <b><span data-y="0"></span>년 중간에 입사하거나 퇴사했다면</b> 신용카드, 주택청약, 주택 대출, 보장성보험, 의료비, 교육비는 <b>근무한 기간에 쓴 금액만</b> 공제됩니다. 간소화에서 해당하는 달만 선택해 내려받으세요.</p>
   </div>
-
-  <details class="panel calc" id="parsedBox">
-    <summary><span id="parsedTitle">PDF에서 읽은 값</span> <span class="muted" id="foundList"></span></summary>
-    <p class="muted">숫자를 고치면 바로 다시 계산됩니다. 4대보험은 간소화의 <b>고지액</b>이라, 급여에서 실제로 뗀 금액과 몇백 원 다를 수 있습니다.</p>
-    <div class="grid" id="parsedGrid"></div>
-    <h4>기부금</h4>
-    <div id="donList" class="muted">아직 읽은 기부금이 없습니다.</div>
-  </details>
 
   <div id="receipt"></div>
 
@@ -360,7 +467,7 @@ def empty_simple():
     return {"year": None, "nps": 0, "health": 0, "employ": 0, "ins": 0, "ins_dis": 0,
             "med": 0, "retire": 0, "pension_sav": 0, "housing": 0,
             "card": {"credit": [0, 0, 0, 0], "debit": [0, 0, 0, 0], "cash": [0, 0, 0, 0]},
-            "donations": [], "found": []}
+            "donations": [], "found": [], "missed": [], "silson": 0}
 
 
 def _first_line(lines, prefix):
@@ -370,83 +477,116 @@ def _first_line(lines, prefix):
     return None
 
 
-def _card_totals(lines, n):
-    # '사용금액 집계' 다음에 나오는 숫자 n개짜리 줄
-    seen = False
+CARD_COLS = [("일반", 0), ("전통시장", 1), ("대중교통", 2), ("도서공연", 3), ("문화체육", 3), ("주택임차료", 0), ("합계금액", "sum")]
+
+
+def _card_totals(lines):
+    """'사용금액 집계' 표를 칸 이름으로 읽음 → [일반, 전통시장, 대중교통, 문화체육]
+    칸 순서가 바뀌거나 합계 줄 앞에 '2023년 합계'가 붙어도 읽음. 칸 수나 합계가 안 맞으면 None"""
+    cols = None
     for l in lines:
-        if "사용금액집계" in flat(l):
-            seen = True
+        t = flat(l)
+        if cols is None:
+            if "일반" in t and "전통시장" in t and "합계금액" in t:
+                cols = [c for _, c in sorted((t.index(k), c) for k, c in CARD_COLS if k in t)]
             continue
-        if seen:
-            v = nums(l)
-            if len(v) >= n and not re.search(r"[가-힣]", l):
-                return v
+        body = re.sub(r"^\d{4}년(귀속)?합계", "", re.sub(r"^\s*(\d{4})\s*년\s*(귀속\s*)?합\s*계", r"\1년합계", l))
+        if re.search(r"[가-힣]", body):
+            return None  # 처음 보는 모양: 엉뚱한 줄을 읽지 않고 '못 읽음'으로 처리
+        v = nums(body)
+        if not v:
+            continue
+        if len(v) != len(cols):
+            return None
+        out, total = [0, 0, 0, 0], None
+        for c, x in zip(cols, v):
+            if c == "sum": total = x
+            else: out[c] += x
+        return out if sum(out) == total else None
     return None
 
 
 def parse_simplified(data, r=None):
-    """홈택스 간소화 '소득·세액공제 증명서류' PDF"""
+    """홈택스 간소화 '소득·세액공제 증명서류' PDF. 못 읽은 항목은 r["missed"]에 이름을 남김"""
     r = r or empty_simple()
+    seen, done = [], set()  # PDF에 있는 항목, 실제로 읽은 항목
     for text in pdf_pages(data):
         lines = [l for l in text.splitlines() if l.strip()]
-        head = flat(" ".join(lines[:3]))
-        m = re.search(r"(\d{4})년귀속", head)
-        if m:
-            r["year"] = int(m.group(1))
-        add = lambda key, label, v: (r.__setitem__(key, r[key] + v), r["found"].append(label))
-        if "[건강보험료]" in head:
-            l = _first_line(lines, "총합계")
-            if l: add("health", "건강보험료", nums(l)[-1])
-        elif "[고용보험료]" in head:
-            l = _first_line(lines, "합계")
-            if l: add("employ", "고용보험료", nums(l)[-1])
-        elif "[국민연금보험료]" in head:
-            l = _first_line(lines, "총합계")
-            if l: add("nps", "국민연금", nums(l)[-1])
-        elif "[보장성보험" in head:
-            got = False
-            for l in lines:
-                f = flat(l)
-                if f.startswith("보장성") and nums(l):
-                    r["ins"] += nums(l)[-1]; got = True
-                elif f.startswith("장애인") and nums(l):
-                    r["ins_dis"] += nums(l)[-1]; got = True
-            if not got:
-                for l in lines:
-                    if flat(l).startswith("인별합계금액"):
-                        r["ins"] += nums(l)[-1]; got = True
-            if got: r["found"].append("보장성보험")
-        elif "[의료비]" in head:
-            got = False
+        m = re.search(r"\[([^\]]+)\]", " ".join(lines[:3]))
+        name = " ".join(m.group(1).split()) if m else None
+        if name and name not in seen: seen.append(name)
+        n = len(r["found"])
+        try:
+            _parse_page(lines, r)
+        except (ValueError, IndexError, TypeError):
+            pass  # 이 항목만 건너뛰고 나머지는 계속 읽음
+        if name and len(r["found"]) > n: done.add(name)
+    r["missed"] += [x for x in seen if x not in done]
+    return r
+
+
+def _parse_page(lines, r):
+    head = flat(" ".join(lines[:3]))
+    m = re.search(r"(\d{4})년귀속", head)
+    if m:
+        r["year"] = int(m.group(1))
+    add = lambda key, label, v: (r.__setitem__(key, r[key] + v), r["found"].append(label))
+    if "[건강보험료]" in head:
+        l = _first_line(lines, "총합계")
+        if l: add("health", "건강보험료", nums(l)[-1])
+    elif "[고용보험료]" in head:
+        l = _first_line(lines, "합계")
+        if l: add("employ", "고용보험료", nums(l)[-1])
+    elif "[국민연금보험료]" in head:
+        l = _first_line(lines, "총합계")
+        if l: add("nps", "국민연금", nums(l)[-1])
+    elif "[보장성보험" in head:
+        got = False
+        for l in lines:
+            f = flat(l)
+            if f.startswith("보장성") and nums(l):
+                r["ins"] += nums(l)[-1]; got = True
+            elif f.startswith("장애인") and nums(l):
+                r["ins_dis"] += nums(l)[-1]; got = True
+        if not got:
             for l in lines:
                 if flat(l).startswith("인별합계금액"):
-                    r["med"] += nums(l)[-1]; got = True
-            if got: r["found"].append("의료비")
-        elif "[신용카드]" in head or "[직불카드등]" in head or "[현금영수증]" in head:
-            kind = "credit" if "[신용카드]" in head else "debit" if "[직불카드등]" in head else "cash"
-            v = _card_totals(lines, 6 if kind == "cash" else 5)
-            if v:
-                general = v[0] + (v[4] if kind == "cash" else 0)  # 주택임차료는 일반으로 계산
-                for i, x in enumerate([general, v[1], v[2], v[3]]):
-                    r["card"][kind][i] += x
-                r["found"].append({"credit": "신용카드", "debit": "직불카드", "cash": "현금영수증"}[kind])
-        elif "[퇴직연금]" in head or "[연금저축]" in head:
-            l = _first_line(lines, "순납입금액합계")
-            if l:
-                key = "retire" if "[퇴직연금]" in head else "pension_sav"
-                add(key, "퇴직연금" if key == "retire" else "연금저축", nums(l)[-1])
-        elif "[주택마련저축]" in head:
-            l = _first_line(lines, "합계")
-            if l: add("housing", "주택청약", nums(l)[-1])
-        elif "[기부금]" in head:
-            for l in lines:
-                m = re.match(r"\s*(\d{3}-\d{2}-\d{5})\s+(.+?)\s+(\S*기부금\S*)\s+([\d,]+)\s+([\d,]+)", l)
-                if m:
-                    r["donations"].append({"source": "간소화", "bizno": m.group(1), "name": m.group(2),
-                                           "type": m.group(3), "amount": int(m.group(5).replace(",", "")),
-                                           "kind": donation_kind(m.group(3), "")})
-            r["found"].append("기부금")
-    return r
+                    r["ins"] += nums(l)[-1]; got = True
+        if got: r["found"].append("보장성보험")
+    elif "[의료비]" in head:
+        got = False
+        for l in lines:
+            if flat(l).startswith("인별합계금액"):
+                r["med"] += nums(l)[-1]; got = True
+        if got: r["found"].append("의료비")
+    elif "[신용카드]" in head or "[직불카드등]" in head or "[현금영수증]" in head:
+        kind = "credit" if "[신용카드]" in head else "debit" if "[직불카드등]" in head else "cash"
+        v = _card_totals(lines)  # 현금영수증 주택임차료는 일반으로 계산
+        if v:
+            for i, x in enumerate(v):
+                r["card"][kind][i] += x
+            r["found"].append({"credit": "신용카드", "debit": "직불카드", "cash": "현금영수증"}[kind])
+    elif "[퇴직연금]" in head or "[연금저축]" in head:
+        l = _first_line(lines, "순납입금액합계")
+        if l:
+            key = "retire" if "[퇴직연금]" in head else "pension_sav"
+            add(key, "퇴직연금" if key == "retire" else "연금저축", nums(l)[-1])
+    elif "[주택마련저축]" in head:
+        l = _first_line(lines, "합계")
+        if l: add("housing", "주택청약", nums(l)[-1])
+    elif "[기부금]" in head:
+        got = False
+        for l in lines:
+            m = re.match(r"\s*(\d{3}-\d{2}-\d{5})\s+(.+?)\s+(\S*기부금\S*)\s+([\d,]+)\s+([\d,]+)", l)
+            if m:
+                got = True
+                r["donations"].append({"source": "간소화", "bizno": m.group(1), "name": m.group(2),
+                                       "type": m.group(3), "amount": int(m.group(5).replace(",", "")),
+                                       "kind": donation_kind(m.group(3), "")})
+        if got: r["found"].append("기부금")
+    elif "[실손의료보험금]" in head:
+        l = _first_line(lines, "인별합계금액")
+        if l: add("silson", "실손보험금", nums(l)[-1])
 
 
 def donation_kind(type_name, code):
@@ -829,7 +969,7 @@ def calc_json(s):
   const status = t => { $('status').textContent = t; };
 
   const emptySimple = () => ({ year: null, nps: 0, health: 0, employ: 0, ins: 0, ins_dis: 0, med: 0, retire: 0, pension_sav: 0, housing: 0,
-    card: { credit: [0, 0, 0, 0], debit: [0, 0, 0, 0], cash: [0, 0, 0, 0] }, donations: [], found: [] });
+    card: { credit: [0, 0, 0, 0], debit: [0, 0, 0, 0], cash: [0, 0, 0, 0] }, donations: [], missed: [], silson: 0, found: [] });
   let state = { simple: emptySimple(), receipts: [], donUse: {} }; // 지금 보는 연도의 값 (연도마다 따로 보관)
 
   // Python 준비
@@ -870,6 +1010,8 @@ def calc_json(s):
   };
   const setFiles = (id, files) => { const d = new DataTransfer(); files.forEach(f => d.items.add(f)); $(id).files = d.files; };
   const busy = on => document.querySelectorAll('.ytab').forEach(b => { b.disabled = on; }); // 읽는 동안 탭 전환 막기
+  // PDF에 있는데 읽지 못한 항목: 0원으로 조용히 넘어가지 않게 알림
+  const missMsg = s => s.missed.length ? ` ⚠️ 읽지 못한 항목: ${[...new Set(s.missed)].join(' · ')}. PDF를 보고 금액을 직접 넣어 주세요.` : '';
   $('fSimple').addEventListener('change', async e => {
     const files = [...e.target.files]; if (!files.length) return;
     busy(true);
@@ -882,6 +1024,7 @@ def calc_json(s):
         SUM_KEYS.forEach(k => { acc[k] += r[k]; });
         ['credit', 'debit', 'cash'].forEach(k => r.card[k].forEach((v, i) => { acc.card[k][i] += v; }));
         acc.donations.push(...r.donations); acc.found.push(...r.found);
+        acc.missed.push(...r.missed); acc.silson += r.silson;
       }
       let moved = '';
       if (acc.year && !YEARS[acc.year]) {
@@ -894,7 +1037,7 @@ def calc_json(s):
         moved = ` ${acc.year}년 자료라서 ${acc.year}년 탭에 넣었습니다.`;
       }
       state.simple = acc;
-      fileMsg('fSimple', acc.found.length ? `간소화 자료 ${files.length}개를 읽었습니다.${moved}` : '간소화 증명서류 형식을 찾지 못했습니다. 파일을 확인해 주세요.', !!acc.found.length);
+      fileMsg('fSimple', acc.found.length ? `간소화 자료 ${files.length}개를 읽었습니다.${moved}${missMsg(acc)}` : '간소화 증명서류 형식을 찾지 못했습니다. 파일을 확인해 주세요.' + missMsg(acc), !!acc.found.length && !acc.missed.length);
       $('parsedBox').open = true;
       renderParsed(); recalc();
     } catch (err) { fileMsg('fSimple', 'PDF를 읽지 못했습니다: ' + err.message, false); }
@@ -920,8 +1063,10 @@ def calc_json(s):
   });
 
   // 읽은 값 (수정 가능)
-  const FIELDS = [
+  const INC = [ // 소득공제
     ['nps', '국민연금'], ['health', '건강보험(장기요양 포함)'], ['employ', '고용보험'], ['housing', '주택청약 납입액'],
+  ];
+  const TAX = [ // 세액공제
     ['retire', '퇴직연금(IRP) 납입액'], ['pension_sav', '연금저축 납입액'], ['ins', '보장성보험료'], ['ins_dis', '장애인전용 보장성보험료'], ['med', '의료비 (받은 실손보험금은 빼기)'],
   ];
   const CARD = [['credit', '신용카드'], ['debit', '직불·체크카드'], ['cash', '현금영수증']];
@@ -930,11 +1075,14 @@ def calc_json(s):
   function renderParsed() {
     const s = state.simple;
     $('foundList').textContent = s.found.length ? `(${[...new Set(s.found)].join(', ')})` : '';
-    let h = FIELDS.map(([k, l]) => `<label class="num"><span>${l}</span><input data-k="${k}" inputmode="numeric" value="${won(s[k])}"></label>`).join('');
+    const fields = list => list.map(([k, l]) => `<label class="num"><span>${l}</span><input data-k="${k}" inputmode="numeric" value="${won(s[k])}"></label>`).join('');
+    let h = '';
     CARD.forEach(([k, l]) => USE.forEach((u, i) => {
       h += `<label class="num"><span>${l} · ${u}</span><input data-card="${k}" data-i="${i}" inputmode="numeric" value="${won(s.card[k][i])}"></label>`;
     }));
-    $('parsedGrid').innerHTML = h;
+    $('parsedInc').innerHTML = fields(INC);
+    $('parsedCard').innerHTML = h;
+    $('parsedTax').innerHTML = fields(TAX);
     renderDonations();
   }
 
@@ -991,7 +1139,7 @@ def calc_json(s):
       <p class="gcap">노란색으로 표시한 제목이 있으면 맞는 파일입니다. 항목별로 한 장씩 이어져 여러 쪽일 수 있습니다.</p>
       <h4 class="yes">✓ 이런 항목을 읽습니다</h4>
       <p>건강보험 · 고용보험 · 국민연금 · 보장성보험 · 의료비 · 신용카드 · 직불카드 · 현금영수증 · 퇴직연금 · 연금저축 · 주택마련저축 · 기부금</p>
-      <p class="gcap">교육비, 주택 대출, 실손보험금은 읽지 않습니다. 교육비와 주택 대출은 「해당되는 사람만」에 직접 넣으세요.</p>
+      <p class="gcap">교육비와 주택 대출은 읽지 않으니 「해당되는 사람만」에 직접 넣으세요. 읽지 못한 항목이 있으면 올린 뒤에 이름을 알려 드립니다.</p>
       <h4 class="no">✕ 이런 파일은 읽지 못합니다</h4>
       <ul>
         <li><b>소득·세액공제신고서</b>: 회사에 내는 신고 서식입니다. 이름이 비슷하지만 다른 서류입니다.</li>
@@ -1057,12 +1205,51 @@ def calc_json(s):
         <li>급여명세서의 <b>연말정산 소득세</b>(보통 2월)는 전년도 정산분이므로 빼세요.</li>
         <li>그해에 <b>이직했다면</b> 이전 회사 원천징수영수증의 <b>총급여</b>와 <b>결정세액</b>(기납부세액 아님)을 지금 회사의 값에 더하세요.</li>
       </ul>`],
+    // 연금계좌 (소법 59조의3): 총급여 5,500만 이하 15%, 초과 12% + 지방소득세 10%
+    pension: () => {
+      const g = num($('gross').value), low = g && g <= 5.5e7, me = r => g && (r === 15) === !!low ? ' class="me"' : '';
+      const rows = [5e5, 1e6, 3e6, 6e6, 9e6].map(a => `<tr><td>${won(a / 1e4)}만원</td><td${me(15)}>${won(a * .165)}원</td><td${me(12)}>${won(a * .132)}원</td></tr>`).join('');
+      return ['IRP · 연금저축 세액공제', `
+      <p>1년 동안 넣은 금액의 <b>13.2% 또는 16.5%</b>만큼 세금이 줄어듭니다(지방소득세 포함).</p>
+      <h4>💰 내가 넣으면 얼마?</h4>
+      <div class="calc"><div class="grid">
+        <label class="num"><span>총급여</span><select id="penRate"><option value="15"${low ? ' selected' : ''}>5,500만원 이하 (16.5%)</option><option value="12"${low ? '' : ' selected'}>5,500만원 초과 (13.2%)</option></select></label>
+        <label class="num"><span>IRP 납입액 <small>1년 합계</small></span><input id="penIrp" inputmode="numeric" placeholder="0" value="${state.simple.retire ? won(state.simple.retire) : ''}"></label>
+        <label class="num"><span>연금저축 납입액 <small>1년 합계</small></span><input id="penSav" inputmode="numeric" placeholder="0" value="${state.simple.pension_sav ? won(state.simple.pension_sav) : ''}"></label>
+      </div></div>
+      <div class="pout" id="penOut" role="status"></div>
+      <p class="gcap">여기서 바꾼 금액은 미리 보기이며 연말정산 계산에는 반영되지 않습니다.</p>
+      <h4>📊 납입액별 줄어드는 세금</h4>
+      <table class="pt"><tr><th>1년 납입액</th><th${me(15)}>총급여 5,500만 이하</th><th${me(12)}>총급여 5,500만 초과</th></tr>${rows}</table>
+      <p class="gcap">${g ? '색칠한 칸이 입력한 총급여에 해당합니다. ' : ''}연금저축만 넣으면 600만원까지, 900만원은 IRP를 함께 넣을 때입니다.</p>
+      <h4>📌 한도와 마감</h4>
+      <ul>
+        <li><b>연금저축</b>은 600만원까지, <b>IRP와 합쳐</b> 900만원까지 공제됩니다. IRP만으로도 900만원까지 됩니다.</li>
+        <li><b>12월 31일까지 입금</b>한 금액이 그해분입니다. 금융회사 마감 시간을 확인하세요.</li>
+        <li>낼 세금(결정세액)보다 많이 돌려받지는 못합니다.</li>
+      </ul>
+      <h4 class="no">⚠️ 중간에 빼면 손해일 수 있습니다</h4>
+      <ul>
+        <li>연금으로 받지 않고 해지하거나 인출하면 <b>공제받은 원금과 수익에 16.5%</b> 세금이 붙습니다. 13.2%를 공제받았다면 받은 것보다 더 냅니다.</li>
+        <li>55세 이후 연금으로 나눠 받으면 보통 <b>3.3~5.5%</b>입니다.</li>
+        <li><b>IRP</b>는 주택 구입, 전세금, 장기 요양 등 법에서 정한 사유가 아니면 일부만 뺄 수 없습니다. <b>연금저축</b>은 일부만 뺄 수 있습니다.</li>
+      </ul>`];
+    },
   };
+  function penCalc() {
+    const irp = Math.max(0, num($('penIrp').value)), sav = Math.max(0, num($('penSav').value)), r = +$('penRate').value;
+    const okSav = Math.min(sav, 6e6), okIrp = Math.min(irp, 9e6 - okSav), ok = okSav + okIrp, over = irp + sav - ok;
+    const tax = Math.floor(ok * r / 100), local = Math.floor(tax / 10);
+    $('penOut').innerHTML = `줄어드는 세금 <b>${won(tax + local)}원</b><small>공제 대상 ${won(ok)}원 × ${r}% = 소득세 ${won(tax)}원 + 지방소득세 ${won(local)}원</small>`
+      + (over ? `<small>⚠️ 한도를 넘은 ${won(over)}원은 공제되지 않습니다.</small>` : `<small>${ok < 9e6 ? `남은 한도 ${won(9e6 - ok)}원${sav >= 6e6 ? ' (IRP로만 가능)' : ''}` : '✓ 한도를 모두 채움'}</small>`);
+  }
   const guide = $('guide');
+  guide.addEventListener('input', e => { if (e.target.id.startsWith('pen')) penCalc(); });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-guide]'); if (!b) return;
     const [title, body] = GUIDE[b.dataset.guide]($('year').value);
     $('guideTitle').textContent = title; $('guideBody').innerHTML = body;
+    if ($('penOut')) penCalc();
     guide.showModal(); guide.scrollTop = 0;
   });
   guide.addEventListener('click', e => { if (e.target === guide || e.target.closest('.gx')) guide.close(); }); // 바깥·✕ (Esc는 기본 동작)
@@ -1187,7 +1374,7 @@ def calc_json(s):
 
   // 계산 + 영수증 그리기
   function recalc() {
-    const cnt = Object.keys(MORE).filter(id => num($(id).value)).length + $('single').checked + $('woman').checked;
+    const cnt = Object.keys(MORE).filter(id => $(id).closest('#moreBox') && num($(id).value)).length + $('single').checked + $('woman').checked;
     $('moreCnt').textContent = cnt ? `(${cnt}개 입력됨)` : '';
     if (!py) return;
     const gross = num($('gross').value);
@@ -1215,6 +1402,8 @@ def calc_json(s):
   function inputWarn() {
     const v = id => num($(id).value), deps = v('deps'), w = [], rules = YEARS[$('year').value].rules;
     const kid = Math.max(v('kids8'), rules.cardKid ? v('kids') : 0);
+    if (state.simple.missed.length) w.push('간소화 PDF에서' + esc(missMsg(state.simple)).replace(' ⚠️', ''));
+    if (state.simple.silson) w.push(`간소화 PDF에 받은 실손보험금 ${won(state.simple.silson)}원이 있습니다. 의료비 합계에서 빼 주세요. 이미 뺐다면 그대로 두세요.`);
     if (kid > deps) w.push('자녀 수가 부양가족 수보다 많습니다. 자녀도 부양가족 수에 포함해 주세요.');
     if (rules.cardKid && v('kids8') > v('kids')) w.push('「기본공제 자녀 수」에 자녀를 모두 넣어야 카드 공제 한도가 늘어납니다.');
     if (+$('birth').value && !deps) w.push('그해 태어난 자녀도 부양가족 수에 포함해 주세요.');
@@ -1259,7 +1448,7 @@ def calc_json(s):
       add('보장성보험료', s.ins, 1e6);
       if (R.rent_credit) add('월세', R.rent_amt, 1e7);
     }
-    return `<h3>공제 한도 사용량</h3><div class="panel">${items.map(([n, u, l, note]) => {
+    return `<h3>공제 한도 사용량</h3><div class="panel"><p class="where"><button type="button" class="gbtn" data-guide="pension" aria-haspopup="dialog">💰 IRP · 연금저축 세액공제</button></p>${items.map(([n, u, l, note]) => {
       const p = Math.floor(u / l * 100), left = l - u;
       return `<div class="vrow"><div class="vtop"><span>${n}</span><span><b>${won(u)}</b> / ${won(l)}원</span></div>
         <div class="bar meter" role="img" aria-label="${n} 한도의 ${p}% 사용" title="한도의 ${p}% 사용"><i style="width:${u / l * 100}%"></i></div>
@@ -1278,7 +1467,7 @@ def calc_json(s):
         <p class="muted">소득세 ${won(Math.abs(R.diff_tax))} + 지방소득세 ${won(Math.abs(R.diff_local))} · 실효세율 ${R.eff_rate}%</p>
         ${vizTax(R)}
         ${/\d/.test($('paidTax').value) ? '' : `<p class="todo">⚠️ 기납부 소득세를 입력하지 않아 결정세액 전체가 추가 납부로 표시됩니다.</p>${jump('paidTax', '기납부 소득세')}`}
-        <p class="muted">특별공제 vs 표준세액공제(13만) 비교: ${R.std_chosen ? '표준세액공제' : '특별공제'} 선택 · 다른 쪽 결정세액 ${won(R.std_alt)}원</p>
+        <p class="muted">${R.std_chosen ? '표준세액공제(13만)' : '특별공제'}로 계산했습니다. ${R.std_alt > R.final_tax ? `${R.std_chosen ? '특별공제' : '표준세액공제(13만)'}보다 소득세가 ${won(R.std_alt - R.final_tax)}원 적습니다.` : `${R.std_chosen ? '특별공제' : '표준세액공제(13만)'}로 해도 소득세는 같습니다.`}</p>
         ${inputWarn()}
         ${nextDon(R)}
         ${R.next_pension ? `<p class="muted">연금계좌 납입액 약 ${won(R.next_pension)}원은 낼 세금보다 공제가 커서 공제받지 못했습니다. 금융회사에 신청하면 다음 해 납입분으로 바꿔 공제받을 수 있습니다.</p>` : ''}
@@ -1320,8 +1509,8 @@ def calc_json(s):
         ${num($('rentLoan').value) ? row('34가', tag('특별소득공제') + '주택임차차입금 원리금', R.loan_ded, F.loan_ded) : ''}
         ${num($('mortInt').value) ? row('34나', tag('특별소득공제') + '장기주택저당차입금 이자', R.mort_ded, F.mort_ded) : ''}
         ${row(39, tag('그 밖의 소득공제') + '주택청약종합저축', R.housing, F.housing)}
-        ${R.growth_amt ? row(45, tag('그 밖의 소득공제') + '국민성장펀드', R.growth, F.growth) : ''}
         ${row(41, tag('그 밖의 소득공제') + '신용카드 등 사용액', R.card, c.ded ? `기본 ${won(c.basic)} + 추가 ${won(c.extra)}` : (c.note || ''))}
+        ${R.growth_amt ? row(45, tag('그 밖의 소득공제') + '국민성장펀드', R.growth, F.growth) : ''}
         ${R.over_limit ? row(47, tag('종합한도') + '소득공제 종합한도 초과액 (차감)', -R.over_limit, '주택자금 + 그 밖의 소득공제 2,500만 초과분') : ''}
         ${row('', '소득공제 계', incTotal, '', 'sum')}
       </table></div>`;
@@ -1330,9 +1519,9 @@ def calc_json(s):
       <div class="panel"><table>
         <tr><th></th><th>항목</th><th style="text-align:right">금액</th><th>산출식</th></tr>
         ${row(55, tag('근로소득세액공제') + '근로소득세액공제', R.earned_credit, F.earned_credit)}
+        ${R.marry_credit ? row(56, tag('결혼세액공제') + '결혼세액공제', R.marry_credit, '혼인신고한 해에 한 번 · 생애 1회') : ''}
         ${R.child_credit ? row('57', tag('자녀세액공제') + `자녀 (${YEARS[R.year].rules.childAge}세 이상)`, R.child_credit, F.child_credit) : ''}
         ${R.birth_credit ? row('57', tag('자녀세액공제') + '출산·입양', R.birth_credit, F.birth_credit) : ''}
-        ${R.marry_credit ? row(56, tag('결혼세액공제') + '결혼세액공제', R.marry_credit, '혼인신고한 해에 한 번 · 생애 1회') : ''}
         ${R.retire_amt ? row(59, tag('연금계좌') + '퇴직연금(IRP)', R.retire_credit, F.retire_credit) : ''}
         ${R.pension_amt ? row(60, tag('연금계좌') + '연금저축', R.pension_credit, F.pension_credit) : ''}
         ${row(61, tag('특별세액공제') + '보장성보험', R.ins_credit, F.ins_credit)}
@@ -1340,8 +1529,8 @@ def calc_json(s):
         ${R.edu_amt ? row(63, tag('특별세액공제') + '교육비', R.edu_credit, F.edu_credit) : ''}
         ${row(64, tag('특별세액공제') + '기부금', R.don_credit)}
         ${donRows}
-        ${R.rent_amt ? row(70, tag('월세세액공제') + '월세액', R.rent_credit, F.rent_credit) : ''}
         ${R.std_credit ? row(66, tag('표준세액공제') + '표준세액공제', R.std_credit, '특별소득·세액공제 대신 선택 (세금이 더 적음)') : ''}
+        ${R.rent_amt ? row(70, tag('월세세액공제') + '월세액', R.rent_credit, F.rent_credit) : ''}
         ${row(71, '세액공제 계', R.total_credit, '', 'sum')}
       </table></div>`;
     const flow = `
@@ -1357,7 +1546,6 @@ def calc_json(s):
         ${row(72, R.sme ? '결정세액 (49 − 52 감면 − 71 세액공제 계)' : '결정세액 (49 − 71 세액공제 계)', R.final_tax, F.final_tax, 'sum')}
         ${row(82, '실효세율 (%)', 0, `${won(R.final_tax)} ÷ ${won(R.gross)} = ${R.eff_rate}%`).replace('<td class="n">0</td>', `<td class="n">${R.eff_rate}</td>`)}
       </table></div>`;
-    const calc = income + credit + flow;
     const cardBox = `
       <details class="panel"><summary>신용카드 등 공제 계산 과정</summary><table>
         ${row('①', '최저사용액 (총급여 × 25%)', c.thr)}
@@ -1369,7 +1557,7 @@ def calc_json(s):
           + row('⑥', '추가공제', c.extra, `min(④ − ⑤, 전통시장·대중교통·문화 공제액 ${won(c.pool)}, 한도 ${won(c.add_lim)})`) : ''}
         ${row('', '신용카드 등 소득공제', c.ded, '', 'sum')}
       </table></details>`;
-    $('receipt').innerHTML = head + vizLimit(R) + tax + calc + cardBox;
+    $('receipt').innerHTML = head + vizLimit(R) + tax + income + cardBox + credit + flow;
   }
 
   // 시작: 탭을 만들고, 해가 끝난 가장 최근 귀속연도(지금 정산하는 연도)를 보여줌
@@ -1391,6 +1579,21 @@ def calc_json(s):
       sync();
     });
     sync();
+  })();
+  // 글자 크기: 80~150%, 10%씩
+  (() => {
+    const root = document.documentElement, down = document.getElementById('fsDown'), up = document.getElementById('fsUp');
+    let z = Math.round(root.style.getPropertyValue('--fs') * 100) || 100;
+    const show = () => { document.getElementById('fsNow').textContent = z + '%'; down.disabled = z <= 80; up.disabled = z >= 150; };
+    const move = d => {
+      z = Math.min(150, Math.max(80, z + d));
+      root.style.setProperty('--fs', z / 100);
+      try { localStorage.setItem('yts-font', z); } catch (e) {}
+      show();
+    };
+    down.addEventListener('click', () => move(-10));
+    up.addEventListener('click', () => move(10));
+    show();
   })();
 </script>
 </body>
