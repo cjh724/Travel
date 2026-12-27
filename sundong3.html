@@ -149,7 +149,25 @@
   .items td.n{text-align:right;white-space:nowrap;padding-left:10px;font-variant-numeric:tabular-nums}
   .items td.bal{text-align:right;white-space:nowrap;padding-left:10px;color:var(--muted);font-size:.8rem;width:84px;font-variant-numeric:tabular-nums}
   .items tr.in td.n{color:var(--green)}
+  .drink{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .drink::before{content:"📷";display:inline-block;margin-right:4px;font-size:.85em}
+  .drink:hover{opacity:.7}
+  .dk{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px}
+  .dk[hidden]{display:none}
+  .dk-card{position:relative;background:#fff;color:#222;border-radius:16px;padding:40px 24px 18px;text-align:center;max-width:min(100%,380px)}
+  .dk-card img{display:block;margin:0 auto;max-width:100%;max-height:62vh}
+  .dk-card p{margin:12px 0 0;font-weight:700}
+  .dk-card small{color:#777;font-size:.75rem}
+  .dk-x{position:absolute;top:8px;right:12px;background:none;border:0;color:#222;font-size:1.4rem;cursor:pointer}
   .donor{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:0 9px;font-size:.8rem;font-weight:700;white-space:nowrap}
+  @media(max-width:480px){
+    .items td.d{width:38px}
+    .drink{font-size:.82rem;letter-spacing:-.05em}
+    .drink::before{margin-right:2px;font-size:.75em}
+    .donor{font-size:.66rem;padding:0 5px;letter-spacing:-.03em;vertical-align:1px}
+  }
+  /* 찬조 줄: 이름이 금액 칸의 빈 곳까지 쓰게 해서 한 줄 유지 */
+  @media(min-width:350px) and (max-width:480px){.items tr:has(.donor) td:nth-child(2){white-space:nowrap;max-width:0}}
   .neg{color:var(--neg)!important}
   .memo{margin-top:10px;background:var(--bg);border-radius:10px;padding:8px 12px;font-size:.85rem;color:var(--muted)}
   .memo b{color:var(--ink)}
@@ -281,6 +299,7 @@
     <h2>갤러리</h2>
     <div id="album"></div>
   </section>
+  <div class="dk" id="dk" role="dialog" aria-modal="true" aria-label="술병 이미지" hidden><div class="dk-card"><button type="button" class="dk-x" aria-label="닫기">✕</button><img alt=""><p></p><small>제품 참고 이미지 · 실제 병과 다를 수 있어요</small></div></div>
   <div class="lb" id="lb" hidden><button class="lb-x" aria-label="닫기">✕</button><img alt=""><p></p><a class="lb-dl" download>⬇ 다운로드</a></div>
 
   <!-- 명단 -->
@@ -348,7 +367,7 @@
     {k:'trip',id:'ev-chungju3',when:'2026.11.28 – 29',title:'충주 커피나무펜션',who:['김덕수','김응구','김정준','김진성','박상환','박준호','조준현'],total:'1,010,060',items:[
       ['11.28','커피나무펜션 (김정준)',0,260000,null,true],['','오뚜기분식 (점심)',0,27900,null,false],['','호떡 (조준현)',0,5000,null,true],['','이마트 충주점',0,260860,null,false],
       ['','선산곱창 (김응구)',0,28500,null,true],['','회사가는날',0,90000,null,false],['','메가엠지씨커피 충주연수점',0,3700,null,false],['','CU 충주호암중앙점',0,4100,null,false],
-      ['','푼다도르 엑스클루시보 <span class="donor">김정준 찬조</span>',0,'약 67,700',null],['','시바스 리갈 <span class="donor">김정준 찬조</span>',0,'약 65,900',null],
+      ['','<button type="button" class="drink" data-img="https://ralphs.com.ph/cdn/shop/files/FundadorExclusivo700ml.png?v=1686733992">푼다도르 엑스클루시보</button> <span class="donor">김정준 찬조</span>',0,'약 67,700',null],['','<button type="button" class="drink" data-img="https://eu.flaviar.com/cdn/shop/files/2020093015_chivas_regal_12_shadow_original_054c48c1-b4c8-4406-9e09-f192f08e933b.png?v=1757011472">시바스 리갈</button> <span class="donor">김정준 찬조</span>',0,'약 65,900',null],
       ['11.29','현대식당',0,143000,null,false],['','수안보파크호텔',0,156000,null,false],['','카페우후연',0,31000,null,false]],
       memo:'7명 전원 참석 · ☑ 정산 완료 293,500원 · ☐ 2027년 1월 정산 예정 716,560원<br><b>찬조</b> 술 2병 — 김정준 (금액은 대략적인 가격, 총액 미포함)<br>영수증은 <b>히스토리</b> 탭에서 볼 수 있어요'}
   ];
@@ -430,6 +449,17 @@
     else if(e.key==='ArrowRight')lbShow(lbIdx+1);
     else if(e.key==='ArrowLeft')lbShow(lbIdx-1);
   });
+
+  // 금전출납부 술 이름 클릭 → 술병 이미지 팝업 (바깥·✕·Esc로 닫기)
+  const dk=document.getElementById('dk');let dkFrom=null;
+  const dkClose=()=>{dk.hidden=true;dkFrom&&dkFrom.focus()};
+  document.getElementById('timeline').addEventListener('click',e=>{
+    const b=e.target.closest('.drink');if(!b)return;
+    const img=dk.querySelector('img');img.src=b.dataset.img;img.alt=b.textContent+' 술병';
+    dk.querySelector('p').textContent=b.textContent;dkFrom=b;dk.hidden=false;dk.querySelector('.dk-x').focus();
+  });
+  dk.addEventListener('click',e=>{if(e.target===dk||e.target.closest('.dk-x'))dkClose()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dk.hidden)dkClose()});
 
   const tabs=document.querySelectorAll('.tab'),panels=document.querySelectorAll('.panel');
   function show(id){
