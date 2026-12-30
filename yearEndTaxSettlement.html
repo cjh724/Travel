@@ -353,8 +353,8 @@
     </div>
     <label class="chk"><input type="checkbox" id="homeless" checked><span>무주택 세대주(주택청약은 배우자도 가능) <small>주택청약(7,000만 이하) · 월세(8,000만 이하) · 전세대출 요건. 세대주가 주택 공제를 받지 않으면 세대원도 월세·전세대출 공제 가능</small></span></label>
     <section class="optbox" id="optBox" aria-labelledby="optTitle">
-      <h4 id="optTitle"><span class="otag">선택 입력</span>PDF에서 자동으로 읽지 않는 항목</h4>
-      <p class="muted">필수가 아닙니다. <b>해당되는 것만</b> 넣고, 없으면 비워 두세요. 간소화 PDF에 있는 항목은 주황색으로 표시됩니다.</p>
+      <h4 id="optTitle"><span class="otag">선택 입력</span>교육비 · 월세 · 주택 대출</h4>
+      <p class="muted">필수가 아닙니다. <b>해당되는 것만</b> 넣고, 없으면 비워 두세요. 전세대출은 간소화 PDF에서 자동으로 채우고, 나머지는 PDF에 있으면 주황색으로 알려 드립니다.</p>
       <div class="opt" data-opt="edu">
         <h5>교육비 <em class="obadge"></em><small class="muted">15% 세액공제 · 받은 장학금과 회사 지원금은 빼기</small></h5>
         <div class="grid">
@@ -525,7 +525,7 @@ def empty_simple():
     return {"year": None, "nps": 0, "health": 0, "employ": 0, "ins": 0, "ins_dis": 0,
             "med": 0, "retire": 0, "pension_sav": 0, "housing": 0,
             "card": {"credit": [0, 0, 0, 0], "debit": [0, 0, 0, 0], "cash": [0, 0, 0, 0]},
-            "donations": [], "found": [], "missed": [], "silson": 0, "cash_rent": 0, "isa": 0,
+            "rent_loan": 0, "donations": [], "found": [], "missed": [], "silson": 0, "cash_rent": 0, "isa": 0,
             "owner": None, "family": [], "med_family": 0, "med_ivf": 0, "med_pre": 0, "warns": [], "bad": [], "years": []}
 
 
@@ -567,7 +567,7 @@ def _card_totals(lines):
 
 
 PERSON = re.compile(r"^\s*([가-힣A-Za-z*][가-힣A-Za-z*.\s]*?)\s+(\d{6})\s*-\s*[\d*]{7}\s*$")
-SELF_KEYS = {"nps": "국민연금", "health": "건강보험", "employ": "고용보험", "retire": "퇴직연금", "pension_sav": "연금저축", "housing": "주택마련저축"}
+SELF_KEYS = {"nps": "국민연금", "health": "건강보험", "employ": "고용보험", "retire": "퇴직연금", "pension_sav": "연금저축", "housing": "주택마련저축", "rent_loan": "전세대출 상환액"}
 SELF_DON = {"hometown": "고향사랑기부금", "political": "정치자금기부금", "esop": "우리사주조합기부금"}
 NO_INPUT = re.compile(r"소기업|소상공인|노란우산|장기집합|장기펀드|개인연금|벤처|투자조합|우리사주")
 
@@ -739,6 +739,11 @@ def _parse_page(lines, r):
     elif "[주택마련저축]" in head:
         l = _first_line(lines, "합계")
         if l: add("housing", "주택청약", nums(l)[-1])
+    elif re.search(r"\[[^\]]*임차차입금[^\]]*\]", head) and "저당" not in head:
+        # 표 모양을 실제 파일로 확인하지 못함: 합계가 하나뿐이거나 '원금 + 이자 = 합계'일 때만 읽고, 아니면 직접 입력 안내
+        l = next((l for l in lines if re.match(r"(인별합계금액|총합계|합계|원리금상환액합계|상환액합계)", flat(l)) and nums(l)), None)
+        v = nums(l) if l else []
+        if v and v[-1] > 0 and (len(v) == 1 or sum(v[:-1]) == v[-1]): add("rent_loan", "전세대출", v[-1])
     elif "[기부금]" in head:
         got = False
         for l in lines:
@@ -1149,7 +1154,7 @@ def calc_json(s):
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const status = t => { $('status').textContent = t; };
 
-  const emptySimple = () => ({ year: null, nps: 0, health: 0, employ: 0, ins: 0, ins_dis: 0, med: 0, retire: 0, pension_sav: 0, housing: 0,
+  const emptySimple = () => ({ year: null, nps: 0, health: 0, employ: 0, ins: 0, ins_dis: 0, med: 0, retire: 0, pension_sav: 0, housing: 0, rent_loan: 0,
     card: { credit: [0, 0, 0, 0], debit: [0, 0, 0, 0], cash: [0, 0, 0, 0] }, donations: [], missed: [], silson: 0, found: [],
     cash_rent: 0, isa: 0, owner: null, family: [], med_family: 0, med_ivf: 0, med_pre: 0, warns: [], bad: [], years: [] });
   let state = { simple: emptySimple(), receipts: [], donUse: {} }; // 지금 보는 연도의 값 (연도마다 따로 보관)
@@ -1218,6 +1223,9 @@ def calc_json(s):
         setYear(acc.year); setFiles('fSimple', files);
         moved = ` ${acc.year}년 자료라서 ${acc.year}년 탭에 넣었습니다.`;
       }
+      // 전세대출: 비어 있거나 이전 PDF에서 채운 값이면 새 PDF 값으로 바꿈 (직접 넣은 값은 유지)
+      const loanNow = num($('rentLoan').value);
+      if (!loanNow || loanNow === state.simple.rent_loan) $('rentLoan').value = acc.rent_loan ? won(acc.rent_loan) : '';
       state.simple = acc;
       Object.keys(state.donUse).filter(k => k[0] === 's').forEach(k => { delete state.donUse[k]; }); // 이전 파일에서 고른 체크는 버림
       const bad = acc.bad.length ? ` 읽지 못한 파일: ${acc.bad.join(', ')}` : '';
@@ -1331,7 +1339,7 @@ def calc_json(s):
       <p class="gcap">노란색으로 표시한 제목이 있으면 맞는 파일입니다. 항목별로 한 장씩 이어져 여러 쪽일 수 있습니다.</p>
       <h4 class="yes">✓ 이런 항목을 읽습니다</h4>
       <p>건강보험 · 고용보험 · 국민연금 · 보장성보험 · 의료비 · 신용카드 · 직불카드 · 현금영수증 · 퇴직연금 · 연금저축 · 주택마련저축 · 기부금</p>
-      <p class="gcap">교육비, 월세, 주택 대출은 읽지 않으니 「선택 입력」 칸에 직접 넣으세요. 읽지 못한 항목이 있으면 올린 뒤에 이름을 알려 드립니다.</p>
+      <p class="gcap">교육비, 월세, 주택담보대출은 읽지 않으니 「선택 입력」 칸에 직접 넣으세요. 전세대출은 합계를 확실히 읽었을 때만 자동으로 채웁니다. 읽지 못한 항목이 있으면 올린 뒤에 이름을 알려 드립니다.</p>
       <h4 class="no">✕ 이런 파일은 읽지 못합니다</h4>
       <ul>
         <li><b>소득·세액공제신고서</b>: 회사에 내는 신고 서식입니다. 이름이 비슷하지만 다른 서류입니다.</li>
@@ -1605,7 +1613,8 @@ def calc_json(s):
     Object.keys(OPT).forEach(k => {
       const el = document.querySelector(`[data-opt="${k}"]`), done = optFilled(k), miss = optMissed(k);
       el.classList.toggle('done', done); el.classList.toggle('need', !done && miss.length > 0);
-      el.querySelector('.obadge').textContent = done ? '✓ 입력됨' : miss.length ? `PDF에 있음 → 입력하세요: ${miss.join(' · ')}` : '선택';
+      const auto = k === 'loan' && state.simple.rent_loan > 0 && num($('rentLoan').value) === state.simple.rent_loan;
+      el.querySelector('.obadge').textContent = auto ? '✓ PDF에서 자동 입력 · 금액을 확인하세요' : done ? '✓ 입력됨' : miss.length ? `PDF에 있음 → 입력하세요: ${miss.join(' · ')}` : '선택';
     });
   }
 
@@ -1626,6 +1635,8 @@ def calc_json(s):
     if (s.med_ivf && !v('medIvf')) w.push(`난임시술비 ${won(s.med_ivf)}원이 있습니다. 「난임시술비」에 넣으면 30%로 공제됩니다.`);
     if (s.med_pre && !v('medPre')) w.push(`미숙아·선천성이상아 의료비 ${won(s.med_pre)}원이 있습니다. 「미숙아·선천성이상아 의료비」에 넣으면 20%로 공제됩니다.`);
     if (s.isa) w.push(`ISA 만기 전환금 ${won(s.isa)}원이 있습니다. 전환금의 10%(최대 300만원)까지 늘어나는 연금계좌 한도는 이 계산에 들어가지 않습니다.`);
+    if (s.rent_loan && !$('homeless').checked) w.push('전세대출이 있지만 「무주택 세대주」 체크가 해제되어 공제되지 않았습니다.');
+    if (s.rent_loan && num($('rentLoan').value) !== s.rent_loan) w.push(`전세대출 상환액이 PDF(${won(s.rent_loan)}원)와 다릅니다. 직접 넣은 금액으로 계산했습니다.`);
     if (R.rent_dup) w.push(`현금영수증 주택임차료 ${won(R.rent_dup)}원은 월세 세액공제와 겹쳐 카드 사용액에서 뺐습니다.`);
     if (state.simple.silson) w.push(`간소화 PDF에 받은 실손보험금 ${won(state.simple.silson)}원이 있습니다. 의료비 합계에서 빼 주세요. 이미 뺐다면 그대로 두세요.`);
     if (kid > deps) w.push('자녀 수가 부양가족 수보다 많습니다. 자녀도 부양가족 수에 포함해 주세요.');
