@@ -1229,7 +1229,8 @@ def calc_json(s):
       state.simple = acc;
       Object.keys(state.donUse).filter(k => k[0] === 's').forEach(k => { delete state.donUse[k]; }); // 이전 파일에서 고른 체크는 버림
       const bad = acc.bad.length ? ` 읽지 못한 파일: ${acc.bad.join(', ')}` : '';
-      fileMsg('fSimple', acc.found.length ? `간소화 자료 ${files.length - acc.bad.length}개를 읽었습니다.${moved}${bad ? ' ⚠️' + bad : ''}${missMsg(acc)}` : '간소화 증명서류 형식을 찾지 못했습니다.' + bad + missMsg(acc), !!acc.found.length && !acc.missed.length && !bad);
+      acc.msg = acc.found.length ? { text: `간소화 자료 ${files.length - acc.bad.length}개를 읽었습니다.${moved}${bad ? ' ⚠️' + bad : ''}`, ok: !bad }
+        : { text: '간소화 증명서류 형식을 찾지 못했습니다.' + bad, ok: false };
       $('parsedBox').open = true;
       renderParsed(); recalc();
     } catch (err) { fileMsg('fSimple', 'PDF를 읽지 못했습니다: ' + err.message, false); }
@@ -1605,13 +1606,22 @@ def calc_json(s):
     rent: { name: '월세', re: /월세/, ids: ['rent'] },
     loan: { name: '전세대출', re: /임차차입금|주택자금/, ids: ['rentLoan'] },
     mort: { name: '주택담보대출', re: /저당차입금/, ids: ['mortInt'] },
+    growth: { name: '국민성장펀드', re: /국민성장/, ids: ['growth'] }, // 입력칸은 「추가 공제」 상자에 있음
   };
   const optFilled = k => OPT[k].ids.some(id => num($(id).value) > 0);
   const optMissed = k => state.simple.missed.filter(m => OPT[k].re.test(m));
   const optNeed = () => Object.keys(OPT).filter(k => optMissed(k).length && !optFilled(k));
   function drawOpt() {
+    // 파일 칸의 '읽지 못한 항목'에서도 직접 넣은 항목은 뺌
+    const s = state.simple;
+    if (s.msg) {
+      const left = s.missed.filter(m => !Object.keys(OPT).some(k => OPT[k].re.test(m) && optFilled(k)));
+      fileMsg('fSimple', s.msg.text + missMsg({ missed: left }), s.msg.ok && !left.length);
+    }
     Object.keys(OPT).forEach(k => {
-      const el = document.querySelector(`[data-opt="${k}"]`), done = optFilled(k), miss = optMissed(k);
+      const el = document.querySelector(`[data-opt="${k}"]`);
+      if (!el) return;
+      const done = optFilled(k), miss = optMissed(k);
       el.classList.toggle('done', done); el.classList.toggle('need', !done && miss.length > 0);
       const auto = k === 'loan' && state.simple.rent_loan > 0 && num($('rentLoan').value) === state.simple.rent_loan;
       el.querySelector('.obadge').textContent = auto ? '✓ PDF에서 자동 입력 · 금액을 확인하세요' : done ? '✓ 입력됨' : miss.length ? `PDF에 있음 → 입력하세요: ${miss.join(' · ')}` : '선택';
